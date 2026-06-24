@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Workplace NPS Dashboard · Braver Workplace</title>
+  <meta name="description" content="Measurement, evaluation, and learning dashboard for Braver Workplace depolarization programs.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23534AB7'/><rect x='6' y='18' width='4' height='8' rx='1' fill='white'/><rect x='14' y='12' width='4' height='14' rx='1' fill='white'/><rect x='22' y='7' width='4' height='19' rx='1' fill='white'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
+  <style>
+    :root {
+      --bg:#F5F5F1; --surface:#FFFFFF; --surface-2:#F0F0EC;
+      --border:rgba(28,28,42,0.09); --border-2:rgba(28,28,42,0.18);
+      --text-1:#18182A; --text-2:#5A5A72; --text-3:#9A9AB0;
+      --purple:#534AB7; --purple-bg:#EEEDFE; --purple-txt:#3C3489;
+      --teal:#1D9E75; --amber:#BA7517;
+      --r-md:8px; --r-lg:12px; --r-xl:16px;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'DM Sans',system-ui,sans-serif;font-size:15px;line-height:1.6;color:var(--text-1);background:var(--bg);min-height:100vh;}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border-width:0;}
+    .page-hd{background:#18182A;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+    .wordmark{font-family:'Fraunces',Georgia,serif;font-size:19px;font-weight:400;color:#FFF;letter-spacing:-0.01em;}
+    .wordmark span{font-size:10px;display:block;color:rgba(255,255,255,0.38);font-family:'DM Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;margin-top:2px;font-weight:400;}
+    .page-meta{font-size:12px;color:rgba(255,255,255,0.32);}
+    .dash{max-width:980px;margin:0 auto;padding:24px 20px 48px;}
+    .dash-card{background:var(--surface);border-radius:var(--r-xl);border:1px solid var(--border);overflow:hidden;animation:slideUp .35s cubic-bezier(.22,1,.36,1) both;}
+    @keyframes slideUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+    .dash-hd{padding:20px 24px 0;border-bottom:1px solid var(--border);}
+    .eyebrow{font-size:11px;color:var(--text-3);letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px;}
+    .dash-title{font-size:22px;font-weight:500;letter-spacing:-0.02em;}
+    .stat-val{font-size:21px;font-weight:500;line-height:1.2;}
+    .stat-lbl{font-size:11px;color:var(--text-2);margin-top:1px;}
+    .tab-nav{display:flex;margin-top:14px;overflow-x:auto;}
+    .bw-tab{font-size:13px;padding:10px 16px;border:0;border-bottom:2px solid transparent;background:none;cursor:pointer;color:var(--text-2);font-family:inherit;transition:color .15s;white-space:nowrap;flex-shrink:0;}
+    .bw-tab.on{color:var(--purple);border-bottom-color:var(--purple);font-weight:500;}
+    .bw-tab:hover:not(.on){color:var(--text-1);}
+    .help-btn{font-size:12px;padding:6px 13px;border-radius:999px;border:1px solid var(--border-2);background:var(--surface-2);cursor:pointer;color:var(--text-2);font-family:inherit;display:flex;align-items:center;gap:5px;white-space:nowrap;transition:all .15s;}
+    .help-btn:hover{background:var(--surface);}
+    .help-btn.on{background:var(--purple-bg);color:var(--purple-txt);border-color:rgba(83,74,183,0.3);}
+    #help-drawer{max-height:0;overflow:hidden;transition:max-height .4s ease;}
+    #help-drawer.open{max-height:2800px;}
+    .drawer-inner{padding:20px 24px 24px;background:var(--bg);border-bottom:1px solid var(--border);}
+    .metric-card{background:var(--surface-2);border-radius:var(--r-md);padding:13px 15px;}
+    .perf-card{background:var(--surface-2);border-radius:var(--r-md);padding:15px 18px;}
+    .raised{background:var(--surface);border-radius:var(--r-lg);border:1px solid var(--border);padding:16px 20px;margin-bottom:16px;}
+    .raised:last-child{margin-bottom:0;}
+    .h-panel{background:var(--surface);border-radius:var(--r-lg);border:1px solid var(--border);padding:16px 20px;margin-bottom:12px;}
+    .h-panel:last-child{margin-bottom:0;}
+    .fin-panel{background:#EEF3FC;border-radius:var(--r-md);border:1px solid rgba(83,74,183,0.18);padding:10px 14px;margin-bottom:10px;}
+    .callout{background:#EEF3FC;border-radius:var(--r-lg);border:1px solid rgba(83,74,183,0.2);padding:16px 20px;}
+    .zcard{border-left:2px solid;padding:4px 8px;background:var(--surface-2);border-radius:0;}
+    .pane{padding:20px 24px 24px;}
+    .sec-lbl{font-size:13px;font-weight:500;color:var(--text-2);margin-bottom:8px;}
+    .legend{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px;font-size:12px;color:var(--text-2);}
+    .legend-item{display:flex;align-items:center;gap:4px;}
+    .legend-sw{width:10px;height:10px;border-radius:2px;flex-shrink:0;}
+    select{font-size:13px;padding:6px 10px;border-radius:var(--r-md);border:1px solid var(--border-2);font-family:inherit;background:var(--surface);color:var(--text-1);}
+    .deep-toggle{font-size:13px;color:var(--text-2);background:none;border:1px solid var(--border-2);border-radius:999px;padding:8px 18px;cursor:pointer;display:flex;align-items:center;gap:7px;font-family:inherit;transition:all .15s;margin-bottom:0;}
+    .deep-toggle:hover{background:var(--surface-2);color:var(--text-1);}
+    .deep-toggle.open{background:var(--surface-2);color:var(--purple);border-color:rgba(83,74,183,0.3);}
+    @media(max-width:640px){
+      .dash{padding:12px 12px 32px;}
+      .dash-hd,.pane,.drawer-inner{padding-left:16px;padding-right:16px;}
+      .raised,.h-panel{padding:14px;}
+      .bw-tab{padding:10px 12px;font-size:12px;}
+      .stat-val{font-size:18px;}
+      .page-meta{display:none;}
+    }
+  </style>
+</head>
+<body>
+
+<header class="page-hd" role="banner">
+  <div class="wordmark">Braver Workplace <span>Root Change · MEL System</span></div>
+  <div class="page-meta">Jan–May 2025 &nbsp;·&nbsp; 5 engagements &nbsp;·&nbsp; 431 participants</div>
+</header>
+
+<main class="dash" role="main">
+  <h1 class="sr-only">Braver Workplace Workplace NPS Dashboard</h1>
+  <div class="dash-card">
+
+    <!-- ══ HEADER ══════════════════════════════════════════════════════ -->
+    <div class="dash-hd">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:14px;">
+        <div>
+          <p class="eyebrow">Depolarization outcomes</p>
+          <h2 class="dash-title">Workplace NPS dashboard</h2>
+        </div>
+        <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-top:2px;">
+          <div style="display:flex;gap:18px;flex-wrap:wrap;">
+            <div style="text-align:right;"><div class="stat-val" style="color:#534AB7;">+31</div><div class="stat-lbl">composite score</div></div>
+            <div style="text-align:right;"><div class="stat-val" style="color:#1D9E75;">+37</div><div class="stat-lbl">avg score lift</div></div>
+            <div style="text-align:right;"><div class="stat-val">431</div><div class="stat-lbl">participants</div></div>
+            <div style="text-align:right;"><div class="stat-val">5</div><div class="stat-lbl">engagements</div></div>
+          </div>
+          <button class="help-btn" id="help-btn" onclick="toggleDrawer()" aria-expanded="false" aria-controls="help-drawer">
+            <i class="ti ti-info-circle" aria-hidden="true"></i>
+            What is Workplace NPS?
+          </button>
+        </div>
+      </div>
+      <div class="tab-nav" role="tablist">
+        <button class="bw-tab on" role="tab" aria-selected="true"  onclick="bwTab('overview',this)">Overview</button>
+        <button class="bw-tab"    role="tab" aria-selected="false" onclick="bwTab('compare',this)">Compare engagements</button>
+        <button class="bw-tab"    role="tab" aria-selected="false" onclick="bwTab('disaggregate',this)">Disaggregate</button>
+        <button class="bw-tab"    role="tab" aria-selected="false" onclick="bwTab('performance',this)">Performance outcomes</button>
+      </div>
+    </div>
+
+    <!-- ══ HELP DRAWER ═════════════════════════════════════════════════ -->
+    <div id="help-drawer" role="region" aria-label="What is Workplace NPS">
+      <div class="drawer-inner">
+        <p style="font-size:12px;color:var(--text-2);margin-bottom:14px;max-width:620px;line-height:1.6;">Workplace NPS adapts the Net Promoter Score® framework (Reichheld, Bain & Company, HBR 2003) to measure trust, openness, and capacity to collaborate across difference inside organizations. Each participant scores six outcome questions on a 0–10 scale. Items 5 and 6 are grounded in Minson, Chen & Tinsley (2020), <em>Management Science</em>.</p>
+        <div class="h-panel">
+          <p class="sec-lbl" style="margin-bottom:12px;">The 0–10 scale</p>
+          <div id="help-figs" style="display:flex;align-items:flex-end;justify-content:center;gap:4px;margin-bottom:12px;overflow-x:auto;padding-bottom:2px;"></div>
+          <div style="display:grid;grid-template-columns:7fr 2fr 2fr;gap:6px;">
+            <div style="background:#FCEBEB;border-radius:var(--r-md);padding:8px 10px;"><p style="font-size:11px;font-weight:500;color:#A32D2D;margin-bottom:3px;">Detractors · 0–6</p><p style="font-size:10px;color:#791F1F;line-height:1.5;">Subtracted from Workplace NPS. More detractors = lower score.</p></div>
+            <div style="background:#FAEEDA;border-radius:var(--r-md);padding:8px 8px;"><p style="font-size:11px;font-weight:500;color:#854F0B;margin-bottom:3px;">Passives · 7–8</p><p style="font-size:10px;color:#633806;line-height:1.5;">Excluded from the calculation.</p></div>
+            <div style="background:#E1F5EE;border-radius:var(--r-md);padding:8px 8px;"><p style="font-size:11px;font-weight:500;color:#0F6E56;margin-bottom:3px;">Promoters · 9–10</p><p style="font-size:10px;color:#085041;line-height:1.5;">Added to Workplace NPS total.</p></div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:12px;">
+          <div class="h-panel" style="margin-bottom:0;">
+            <p class="sec-lbl" style="margin-bottom:10px;">Six-item instrument</p>
+            <div style="display:flex;flex-direction:column;gap:6px;" id="drawer-items"></div>
+          </div>
+          <div class="h-panel" style="margin-bottom:0;">
+            <p class="sec-lbl" style="margin-bottom:10px;">Bain & Company score zones</p>
+            <div style="position:relative;margin:20px 0 6px;">
+              <div style="position:absolute;top:-17px;left:65%;transform:translateX(-50%);white-space:nowrap;"><span style="font-size:9px;font-weight:500;color:#534AB7;">▼ BW avg +31</span></div>
+              <div style="display:flex;height:18px;border-radius:3px;overflow:hidden;"><div style="flex:100;background:#E24B4A;"></div><div style="flex:30;background:#EF9F27;"></div><div style="flex:20;background:#97C459;"></div><div style="flex:20;background:#5DCAA5;"></div><div style="flex:30;background:#1D9E75;"></div></div>
+              <div style="position:absolute;top:0;left:65%;width:2px;height:18px;background:#534AB7;"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:9px;color:var(--text-3);margin-bottom:10px;"><span>−100</span><span>0</span><span style="color:#534AB7;font-weight:500;">+31</span><span>+50</span><span>+70</span><span>+100</span></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
+              <div class="zcard" style="border-color:#E24B4A;"><p style="font-size:10px;font-weight:500;color:#A32D2D;">Poor</p><p style="font-size:9px;color:var(--text-3);">below 0</p></div>
+              <div class="zcard" style="border-color:#EF9F27;"><p style="font-size:10px;font-weight:500;color:#854F0B;">Good</p><p style="font-size:9px;color:var(--text-3);">0 – 29</p></div>
+              <div class="zcard" style="border-color:#97C459;"><p style="font-size:10px;font-weight:500;color:#3B6D11;">Great</p><p style="font-size:9px;color:var(--text-3);">30 – 49</p></div>
+              <div class="zcard" style="border-color:#5DCAA5;"><p style="font-size:10px;font-weight:500;color:#0F6E56;">Excellent</p><p style="font-size:9px;color:var(--text-3);">50 – 69</p></div>
+              <div class="zcard" style="border-color:#1D9E75;grid-column:span 2;"><p style="font-size:10px;font-weight:500;color:#085041;">World-class · 70–100</p><p style="font-size:9px;color:var(--text-3);">Apple ~72 · Costco ~79 · USAA ~75</p></div>
+            </div>
+          </div>
+        </div>
+        <div class="h-panel" style="margin-bottom:0;">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <p class="sec-lbl">eNPS benchmarks by industry</p>
+            <p style="font-size:10px;color:var(--text-3);">QuestionPro Employee Experience · 2025 · n=5,000 · US full-time employees</p>
+          </div>
+          <p style="font-size:12px;color:var(--text-2);margin-bottom:12px;line-height:1.6;">eNPS asks whether employees would recommend their organization as a place to work — the closest industry-standard comparator to Workplace NPS. Where post-program Workplace NPS meets or exceeds your sector's eNPS, it signals that bridge-building outcomes are reaching the same standard as overall employee experience in your industry.</p>
+          <div class="fin-panel"><p style="font-size:11px;font-weight:500;color:#0C447C;margin-bottom:8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span style="background:#185FA5;color:#E6F1FB;font-size:10px;padding:1px 7px;border-radius:999px;">primary sector</span>Financial services — eNPS by segment</p><div id="bench-fin" style="display:flex;flex-direction:column;gap:7px;"></div></div>
+          <p style="font-size:11px;color:var(--text-3);margin-bottom:7px;">Other sectors</p>
+          <div id="bench-other" style="display:flex;flex-direction:column;gap:6px;"></div>
+          <div style="display:flex;gap:14px;margin-top:10px;flex-wrap:wrap;"><span style="display:flex;align-items:center;gap:4px;font-size:10px;color:var(--text-3);"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#7F77DD;"></span>BW cohort avg (+31)</span><span style="font-size:10px;color:var(--text-3);">Scale: 0 to +80</span></div>
+        </div>
+        <p style="font-size:10px;color:var(--text-3);margin-top:12px;line-height:1.7;">Sources: QuestionPro eNPS Industry Benchmarks 2025 (n=5,000); Minson, Chen & Tinsley (2020) <em>Management Science</em>; Reichheld (HBR 2003). NPS® is a registered trademark of Bain & Company, Satmetrix Systems, and Fred Reichheld. Workplace NPS is an adaptation of the Constituent Voice methodology (Keystone Accountability).</p>
+      </div>
+    </div>
+
+    <!-- ══ OVERVIEW ══════════════════════════════════════════════════════ -->
+    <div id="pane-overview" class="pane" role="tabpanel">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:9px;margin-bottom:16px;" id="metric-cards"></div>
+      <div class="raised">
+        <p class="sec-lbl">Workplace NPS shift — baseline → post-program (avg across all engagements)</p>
+        <div id="leg1" class="legend"></div>
+        <div style="position:relative;height:270px;"><canvas id="chart1" role="img" aria-label="Grouped bar chart showing baseline and post-program Workplace NPS for six outcome metrics."></canvas></div>
+      </div>
+      <div class="raised">
+        <p class="sec-lbl">Score distribution — post-program (% promoters · passives · detractors)</p>
+        <div id="leg2" class="legend"></div>
+        <div style="position:relative;height:230px;"><canvas id="chart2" role="img" aria-label="Stacked horizontal bar showing promoter, passive, and detractor share for each metric."></canvas></div>
+      </div>
+    </div>
+
+    <!-- ══ COMPARE ══════════════════════════════════════════════════════ -->
+    <div id="pane-compare" class="pane" role="tabpanel">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
+        <label for="cmp-metric" style="font-size:13px;color:var(--text-2);">Outcome metric:</label>
+        <select id="cmp-metric" onchange="renderCompare()">
+          <option value="openness">Openness to colleagues with different views</option>
+          <option value="curiosity">Curiosity about how colleagues think differently</option>
+          <option value="confidence">Confidence engaging with strong disagreement</option>
+          <option value="navigation">Navigating divisive topics without damaging relationships</option>
+          <option value="emotion">Staying calm and engaged when challenged</option>
+          <option value="respect">Respecting colleagues' good faith across disagreement</option>
+        </select>
+      </div>
+      <div class="raised">
+        <p class="sec-lbl" id="cmp-chart-title">Baseline vs. post-program Workplace NPS by engagement</p>
+        <div id="leg3" class="legend"></div>
+        <div style="position:relative;height:280px;"><canvas id="chart3" role="img" aria-label="Grouped bar chart comparing baseline and post-program Workplace NPS for five engagements."></canvas></div>
+      </div>
+      <div class="raised"><p class="sec-lbl">All metrics — post-program Workplace NPS by engagement</p><div id="cmp-table"></div></div>
+    </div>
+
+    <!-- ══ DISAGGREGATE ══════════════════════════════════════════════════ -->
+    <div id="pane-disaggregate" class="pane" role="tabpanel">
+      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <label for="seg-by" style="font-size:13px;color:var(--text-2);">Segment by:</label>
+          <select id="seg-by" onchange="renderDisagg()">
+            <option value="role">Role / seniority</option>
+            <option value="industry">Industry</option>
+            <option value="teamsize">Team size</option>
+          </select>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <label for="seg-metric" style="font-size:13px;color:var(--text-2);">Metric:</label>
+          <select id="seg-metric" onchange="renderDisagg()">
+            <option value="openness">Openness</option>
+            <option value="curiosity">Curiosity</option>
+            <option value="confidence">Confidence</option>
+            <option value="navigation">Navigation</option>
+            <option value="emotion">Emotion regulation</option>
+            <option value="respect">Respect for opponents</option>
+          </select>
+        </div>
+      </div>
+      <div class="raised">
+        <p class="sec-lbl" id="dagg-title">Workplace NPS by role / seniority</p>
+        <p style="font-size:12px;color:var(--text-3);margin-bottom:8px;" id="dagg-sub">Openness</p>
+        <div id="leg4" class="legend"></div>
+        <div id="dagg-wrap" style="position:relative;height:280px;"><canvas id="chart4" role="img" aria-label="Horizontal bar chart disaggregating Workplace NPS by selected segment."></canvas></div>
+      </div>
+      <div class="raised"><p class="sec-lbl">Key insights</p><div id="dagg-insights"></div></div>
+    </div>
+
+    <!-- ══ PERFORMANCE ═══════════════════════════════════════════════════ -->
+    <div id="pane-performance" class="pane" role="tabpanel">
+
+      <p style="font-size:18px;font-weight:500;color:var(--text-1);margin-bottom:6px;line-height:1.4;max-width:640px;letter-spacing:-0.01em;">How bridge-building investment shows up in your business results.</p>
+      <p style="font-size:14px;color:var(--text-2);margin-bottom:20px;line-height:1.6;max-width:600px;">Three performance measures tracked before and after the program, compared across participation levels.</p>
+
+      <!-- KPI cards -->
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px;">
+        <div class="perf-card" id="pkpi-snps"></div>
+        <div class="perf-card" id="pkpi-ret"></div>
+        <div class="perf-card" id="pkpi-grw"></div>
+      </div>
+
+      <!-- Detractor mechanism panel -->
+      <div class="raised">
+        <p style="font-size:16px;font-weight:500;color:var(--text-1);margin-bottom:6px;letter-spacing:-0.01em;">Why service NPS improved — the detractor story</p>
+        <p style="font-size:13px;color:var(--text-2);margin-bottom:20px;line-height:1.6;max-width:640px;">Before the program, some clients quietly disengage when they sense political or cultural misalignment with their advisor — they don&#39;t complain, they leave. Braver Workplace trains advisors to navigate difference without signalling tribe. That specific category of client loss shrinks, and it shows up directly in the detractor rate.</p>
+
+        <!-- Three stat columns -->
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--border);border-radius:var(--r-md);overflow:hidden;margin-bottom:24px;">
+
+          <div style="background:var(--surface-2);padding:16px 18px;">
+            <p style="font-size:11px;color:var(--text-3);margin-bottom:10px;text-transform:uppercase;letter-spacing:.06em;">Detractor rate</p>
+            <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:6px;">
+              <div style="text-align:center;">
+                <p style="font-size:26px;font-weight:500;color:#A32D2D;line-height:1;">28%</p>
+                <p style="font-size:10px;color:var(--text-3);margin-top:2px;">before</p>
+              </div>
+              <span style="font-size:18px;color:var(--text-3);">&#8594;</span>
+              <div style="text-align:center;">
+                <p style="font-size:26px;font-weight:500;color:#0F6E56;line-height:1;">15%</p>
+                <p style="font-size:10px;color:var(--text-3);margin-top:2px;">after</p>
+              </div>
+            </div>
+            <p style="font-size:11px;color:#0F6E56;font-weight:500;">&#9650; 13pp fewer clients rating service 0&ndash;6</p>
+          </div>
+
+          <div style="background:var(--surface-2);padding:16px 18px;">
+            <p style="font-size:11px;color:var(--text-3);margin-bottom:10px;text-transform:uppercase;letter-spacing:.06em;">Interpersonal detractors</p>
+            <p style="font-size:12px;color:var(--text-2);margin-bottom:8px;line-height:1.4;">Share of detractors citing cultural or political misalignment as the reason</p>
+            <div style="margin-bottom:6px;">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;">
+                <span style="font-size:11px;color:var(--text-3);width:36px;">Before</span>
+                <div style="flex:1;height:18px;background:#E8E8E3;border-radius:3px;overflow:hidden;"><div style="height:100%;width:42%;background:#D85A30;border-radius:3px;"></div></div>
+                <span style="font-size:12px;font-weight:500;color:#A32D2D;min-width:28px;">42%</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span style="font-size:11px;color:var(--text-3);width:36px;">After</span>
+                <div style="flex:1;height:18px;background:#E8E8E3;border-radius:3px;overflow:hidden;"><div style="height:100%;width:18%;background:#1D9E75;border-radius:3px;"></div></div>
+                <span style="font-size:12px;font-weight:500;color:#0F6E56;min-width:28px;">18%</span>
+              </div>
+            </div>
+            <p style="font-size:11px;color:#0F6E56;font-weight:500;">12% &#8594; 3% of all clients in this category</p>
+          </div>
+
+          <div style="background:var(--surface-2);padding:16px 18px;">
+            <p style="font-size:11px;color:var(--text-3);margin-bottom:10px;text-transform:uppercase;letter-spacing:.06em;">AUM at risk per advisor</p>
+            <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:6px;">
+              <div style="text-align:center;">
+                <p style="font-size:22px;font-weight:500;color:#A32D2D;line-height:1;">$5.9M</p>
+                <p style="font-size:10px;color:var(--text-3);margin-top:2px;">before</p>
+              </div>
+              <span style="font-size:18px;color:var(--text-3);">&#8594;</span>
+              <div style="text-align:center;">
+                <p style="font-size:22px;font-weight:500;color:#0F6E56;line-height:1;">$1.4M</p>
+                <p style="font-size:10px;color:var(--text-3);margin-top:2px;">after</p>
+              </div>
+            </div>
+            <p style="font-size:11px;color:#0F6E56;font-weight:500;">$4.5M protected per advisor</p>
+          </div>
+        </div>
+
+        <!-- Detractor reason breakdown bars -->
+        <p style="font-size:11px;color:var(--text-3);line-height:1.6;">AUM at risk estimate assumes $500K average assets per client and 100 clients per advisor. Interpersonal detractor share based on post-survey reason attribution. Individual results will vary.</p>
+      </div>
+
+      <!-- Dig deeper toggle -->
+      <button class="deep-toggle" id="deep-btn" onclick="toggleDeep()" aria-expanded="false">
+        <i class="ti ti-chart-bar" aria-hidden="true"></i>
+        Detailed engagement &amp; comparison analysis
+        <i class="ti ti-chevron-down" id="deep-chevron" aria-hidden="true"></i>
+      </button>
+
+      <!-- Collapsible detail section -->
+      <div id="deep-section" style="display:none;margin-top:16px;">
+
+        <div class="raised">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:4px;">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px;">
+                <span style="font-size:10px;font-weight:500;background:#EEEDFE;color:#534AB7;padding:2px 8px;border-radius:999px;letter-spacing:.04em;">VIEW 1 OF 2</span>
+                <span style="font-size:11px;color:var(--text-3);">By participation level</span>
+              </div>
+              <p class="sec-lbl" style="margin-bottom:0;">Does more program participation mean better results?</p>
+            </div>
+            <select id="perf-metric" onchange="renderPerf()">
+              <option value="serviceNPS">Service NPS</option>
+              <option value="retention">Client retention rate</option>
+              <option value="growth">New client growth</option>
+            </select>
+          </div>
+          <p style="font-size:12px;color:var(--text-3);margin-bottom:10px;">Participants grouped into three tiers: high (80%+ of sessions), moderate (50&ndash;79%), low (below 50%). Pre and post scores compared within each tier.</p>
+          <div id="leg-p1" class="legend"></div>
+          <div style="position:relative;height:260px;"><canvas id="chartP1" role="img" aria-label="Grouped bar chart showing pre and post performance metric for three Braver Workplace engagement levels."></canvas></div>
+        </div>
+
+        <div class="raised">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:4px;">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px;">
+                <span style="font-size:10px;font-weight:500;background:#E1F5EE;color:#0F6E56;padding:2px 8px;border-radius:999px;letter-spacing:.04em;">VIEW 2 OF 2</span>
+                <span style="font-size:11px;color:var(--text-3);">By client engagement</span>
+              </div>
+              <p class="sec-lbl" style="margin-bottom:0;">How did each client engagement perform?</p>
+            </div>
+            <select id="perf-metric-2" onchange="renderPerfByEng()">
+              <option value="serviceNPS">Service NPS</option>
+              <option value="retention">Client retention rate</option>
+              <option value="growth">New client growth</option>
+            </select>
+          </div>
+          <p style="font-size:12px;color:var(--text-3);margin-bottom:10px;">Each of the five client engagements shown individually. Pre and post scores compared to reveal which cohorts moved most.</p>
+          <div id="leg-p2" class="legend"></div>
+          <div style="position:relative;height:280px;"><canvas id="chartP2" role="img" aria-label="Grouped bar chart comparing pre and post performance metric across five engagements."></canvas></div>
+        </div>
+
+        <div class="callout">
+          <p style="font-size:13px;font-weight:500;color:#3C3489;margin-bottom:8px;">Engagement level vs. outcomes</p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;" id="perf-callout"></div>
+          <p style="font-size:11px;color:#534AB7;margin-top:12px;line-height:1.5;">Observed patterns among participants grouped by program engagement level. Correlation does not establish causation; other organizational factors may contribute.</p>
+        </div>
+      </div>
+
+    </div>
+
+  </div><!-- /.dash-card -->
+
+  <footer style="margin-top:20px;text-align:center;font-size:11px;color:var(--text-3);line-height:1.8;">
+    <p>Braver Workplace &nbsp;·&nbsp; Root Change &nbsp;·&nbsp; Measurement, Evaluation &amp; Learning &nbsp;·&nbsp; Jan–May 2025</p>
+    <p>NPS® is a registered trademark of Bain &amp; Company, Satmetrix Systems, and Fred Reichheld.</p>
+  </footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+/* ══ OUTCOME DATA ══════════════════════════════════════════════════════ */
+const ENG=[
+  {id:'apex',     name:'Apex Financial',   industry:'Finance',       n:67,  col:'#D85A30'},
+  {id:'techcorp', name:'TechCorp',         industry:'Technology',    n:48,  col:'#7F77DD'},
+  {id:'meridian', name:'Meridian Health',  industry:'Healthcare',    n:124, col:'#1D9E75'},
+  {id:'summit',   name:'Summit Education', industry:'Education',     n:89,  col:'#BA7517'},
+  {id:'cascade',  name:'Cascade Mfg',      industry:'Manufacturing', n:103, col:'#888780'},
+];
+
+const MET=[
+  {id:'openness',   label:'Openness to colleagues with different views',         short:'Openness'},
+  {id:'curiosity',  label:'Curiosity about how colleagues think differently',     short:'Curiosity'},
+  {id:'confidence', label:'Confidence engaging with strong disagreement',         short:'Confidence'},
+  {id:'navigation', label:'Navigating divisive topics without damaging relationships', short:'Navigation'},
+  {id:'emotion',    label:'Staying calm and engaged when challenged',             short:'Emotion', isNew:true},
+  {id:'respect',    label:'Respecting colleagues\u2019 good faith across disagreement', short:'Respect', isNew:true},
+];
+
+const NPS={
+  apex:     {openness:{b:8,p:44}, curiosity:{b:12,p:47},confidence:{b:-5,p:33}, navigation:{b:-15,p:28},emotion:{b:5,p:38}, respect:{b:12,p:48}},
+  techcorp: {openness:{b:1,p:37}, curiosity:{b:4,p:40}, confidence:{b:-18,p:25},navigation:{b:-22,p:19},emotion:{b:-2,p:32},respect:{b:8,p:42}},
+  meridian: {openness:{b:-12,p:28},curiosity:{b:-8,p:32},confidence:{b:-25,p:18},navigation:{b:-30,p:12},emotion:{b:-8,p:24},respect:{b:2,p:34}},
+  summit:   {openness:{b:15,p:51},curiosity:{b:20,p:55},confidence:{b:5,p:40}, navigation:{b:-5,p:34}, emotion:{b:12,p:45},respect:{b:18,p:55}},
+  cascade:  {openness:{b:-5,p:22},curiosity:{b:-10,p:18},confidence:{b:-20,p:10},navigation:{b:-28,p:5},emotion:{b:-10,p:18},respect:{b:-2,p:28}},
+};
+
+const SEG={
+  role:{
+    labels:['Senior leadership','Mid-level managers','Individual contributors','Entry-level'],
+    openness:    {b:[14,3,-8,-12],   p:[52,38,28,18]},
+    curiosity:   {b:[18,7,-4,-10],   p:[55,42,30,20]},
+    confidence:  {b:[2,-8,-20,-28],  p:[42,30,18,10]},
+    navigation:  {b:[-5,-15,-25,-32],p:[36,22,12,4]},
+    emotion:     {b:[10,2,-6,-14],   p:[46,36,24,14]},
+    respect:     {b:[16,8,-2,-8],    p:[56,44,33,22]},
+  },
+  industry:{
+    labels:['Technology','Healthcare','Finance','Education','Manufacturing'],
+    openness:    {b:[1,-12,8,15,-5],     p:[37,28,44,51,22]},
+    curiosity:   {b:[4,-8,12,20,-10],    p:[40,32,47,55,18]},
+    confidence:  {b:[-18,-25,-5,5,-20],  p:[25,18,33,40,10]},
+    navigation:  {b:[-22,-30,-15,-5,-28],p:[19,12,28,34,5]},
+    emotion:     {b:[-2,-8,5,12,-10],    p:[32,24,38,45,18]},
+    respect:     {b:[8,2,12,18,-2],      p:[42,34,48,55,28]},
+  },
+  teamsize:{
+    labels:['< 50 employees','50\u2013200','200\u2013500','500\u20131,000','1,000+'],
+    openness:    {b:[18,12,2,-4,-14],    p:[55,48,35,28,20]},
+    curiosity:   {b:[22,14,5,-2,-12],    p:[58,50,38,30,20]},
+    confidence:  {b:[5,-2,-12,-20,-28],  p:[42,35,28,18,12]},
+    navigation:  {b:[8,-5,-15,-22,-30],  p:[40,30,20,12,5]},
+    emotion:     {b:[14,8,-2,-10,-18],   p:[48,40,28,20,12]},
+    respect:     {b:[20,14,5,-4,-12],    p:[56,48,38,28,20]},
+  },
+};
+
+/* ══ PERFORMANCE DATA ══════════════════════════════════════════════════ */
+const PERF={
+  byEngLevel:{
+    labels:['High engagement\n(80%+ participation)','Moderate engagement\n(50\u201379%)','Low engagement\n(below 50%)'],
+    serviceNPS: {b:[28,24,20],p:[52,38,24]},
+    retention:  {b:[88,86,83],p:[94,89,84]},
+    growth:     {b:[8,7,6],  p:[18,12,7]},
+  },
+  byCompany:{
+    serviceNPS: {b:[22,25,18,28,15],p:[48,44,38,52,31]},
+    retention:  {b:[87,85,82,88,80],p:[93,91,88,94,85]},
+    growth:     {b:[8,9,6,10,5],   p:[16,14,11,19,8]},
+  },
+  meta:{
+    serviceNPS:{label:'Service NPS',     unit:'',  min:-5, max:62, yLabel:'Service NPS score',      fmt:v=>(v>0?'+':'')+v,      axis:'score'},
+    retention: {label:'Client retention',unit:'%', min:75, max:100,yLabel:'Retention rate (%)',      fmt:v=>v+'%',               axis:'percent'},
+    growth:    {label:'New client growth',unit:'%',min:0,  max:24, yLabel:'New client growth (%)',   fmt:v=>'+'+v+'%',           axis:'percent'},
+  },
+};
+
+/* ══ CHART COLORS ═══════════════════════════════════════════════════════ */
+const C={
+  bf:'transparent',bb:'#888780',
+  pf:'rgba(83,74,183,0.22)',pb:'#534AB7',
+  pro:'#1D9E75',pas:'#BA7517',det:'#D85A30',
+  g:'rgba(28,28,42,0.06)',z:'rgba(28,28,42,0.18)',t:'#9A9AB0',
+  perfBase:'rgba(136,135,128,0.22)',perfBaseBd:'#888780',
+  perfPost:'rgba(83,74,183,0.22)',perfPostBd:'#534AB7',
+};
+
+/* ══ HELPERS ════════════════════════════════════════════════════════════ */
+function avgNPS(m,ph){return Math.round(ENG.reduce((s,e)=>s+NPS[e.id][m][ph],0)/ENG.length);}
+function ppd(n){const pa=Math.round(Math.max(25,40-Math.abs(n)*0.25));const r=100-pa;const p=Math.round((r+n)/2);const d=r-p;return{p:Math.max(0,p),pa,d:Math.max(0,d)};}
+function nc(v){return v>=20?'#0F6E56':v>=0?'#BA7517':'#A32D2D';}
+function delt(d,unit=''){const s=d>0?'▲ +':d<0?'▼ ':'— ';const bg=d>0?'#E1F5EE':d<0?'#FCEBEB':'#F0F0EC';const tc=d>0?'#0F6E56':d<0?'#A32D2D':'#5A5A72';return`<span style="font-size:11px;padding:2px 7px;border-radius:999px;background:${bg};color:${tc};font-weight:500;">${s}${Math.abs(d)}${unit}</span>`;}
+function buildLegend(id,items){document.getElementById(id).innerHTML=items.map(i=>`<span class="legend-item"><span class="legend-sw" style="background:${i.bg};border:1.5px solid ${i.bd};"></span>${i.label}</span>`).join('');}
+function bpDS(b,p){return[{label:'Pre-program',data:b,backgroundColor:C.bf,borderColor:C.bb,borderWidth:2},{label:'Post-program',data:p,backgroundColor:C.pf,borderColor:C.pb,borderWidth:1.5}];}
+const zg=ctx=>ctx.tick.value===0?C.z:C.g;
+const tf=c=>` ${c.dataset.label}: ${c.raw>0?'+':''}${c.raw}`;
+const bO={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:tf}}}};
+
+/* ══ METRIC CARDS (6) ═══════════════════════════════════════════════════ */
+const cardGrid=document.getElementById('metric-cards');
+MET.forEach(m=>{
+  const div=document.createElement('div');
+  div.className='metric-card';
+  div.id='mc-'+m.id;
+  cardGrid.appendChild(div);
+});
+function renderCards(){
+  MET.forEach(m=>{
+    const post=avgNPS(m.id,'p'),base=avgNPS(m.id,'b'),delta=post-base,d=ppd(post);
+    document.getElementById('mc-'+m.id).innerHTML=`
+      <p style="font-size:10px;color:#5A5A72;margin-bottom:5px;line-height:1.3;">${m.label}${m.isNew?'<span style="font-size:9px;padding:1px 5px;background:#EEEDFE;color:#534AB7;border-radius:999px;margin-left:4px;">new</span>':''}</p>
+      <div style="display:flex;align-items:baseline;gap:4px;margin-bottom:3px;">
+        <span style="font-size:22px;font-weight:500;color:${nc(post)};">${post>0?'+':''}${post}</span>
+        <span style="font-size:9px;color:#9A9AB0;">Workplace NPS</span>
+      </div>
+      ${delt(delta)}
+      <div style="height:4px;border-radius:2px;display:flex;overflow:hidden;margin-top:8px;gap:1px;">
+        <div style="flex:${d.p};background:#1D9E75;"></div>
+        <div style="flex:${d.pa};background:#BA7517;"></div>
+        <div style="flex:${d.d};background:#D85A30;"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:9px;color:#9A9AB0;margin-top:2px;"><span>${d.p}% pro</span><span>${d.d}% det</span></div>`;
+  });
+}
+renderCards();
+
+/* ══ OVERVIEW CHARTS ════════════════════════════════════════════════════ */
+buildLegend('leg1',[{bg:'transparent',bd:C.bb,label:'Pre-program'},{bg:C.pf,bd:C.pb,label:'Post-program'}]);
+new Chart(document.getElementById('chart1'),{
+  type:'bar',
+  data:{labels:MET.map(m=>m.short),datasets:bpDS(MET.map(m=>avgNPS(m.id,'b')),MET.map(m=>avgNPS(m.id,'p')))},
+  options:{...bO,scales:{
+    x:{grid:{color:C.g},ticks:{color:C.t,font:{size:11}}},
+    y:{min:-35,max:60,grid:{color:zg},ticks:{color:C.t,font:{size:11}},title:{display:true,text:'Workplace NPS',color:C.t,font:{size:11}}},
+  }},
+});
+buildLegend('leg2',[{bg:'#1D9E75',bd:'#1D9E75',label:'Promoters (9–10)'},{bg:'#BA7517',bd:'#BA7517',label:'Passives (7–8)'},{bg:'#D85A30',bd:'#D85A30',label:'Detractors (0–6)'}]);
+new Chart(document.getElementById('chart2'),{
+  type:'bar',
+  data:{labels:MET.map(m=>m.short),datasets:[
+    {label:'Promoters', data:MET.map(m=>ppd(avgNPS(m.id,'p')).p), backgroundColor:'#1D9E75',stack:'s'},
+    {label:'Passives',  data:MET.map(m=>ppd(avgNPS(m.id,'p')).pa),backgroundColor:'#BA7517',stack:'s'},
+    {label:'Detractors',data:MET.map(m=>ppd(avgNPS(m.id,'p')).d), backgroundColor:'#D85A30',stack:'s'},
+  ]},
+  options:{...bO,indexAxis:'y',scales:{
+    x:{stacked:true,max:100,grid:{color:C.g},ticks:{color:C.t,font:{size:11},callback:v=>v+'%'}},
+    y:{stacked:true,grid:{color:C.g},ticks:{color:C.t,font:{size:11}}},
+  }},
+});
+
+/* ══ COMPARE CHART ══════════════════════════════════════════════════════ */
+let cChart=null;
+function renderCompare(){
+  const mid=document.getElementById('cmp-metric').value;
+  const mDef=MET.find(m=>m.id===mid);
+  document.getElementById('cmp-chart-title').textContent=`Baseline vs. post-program — ${mDef.label.toLowerCase()}`;
+  buildLegend('leg3',[{bg:'transparent',bd:C.bb,label:'Pre-program'},{bg:C.pf,bd:C.pb,label:'Post-program'}]);
+  if(cChart)cChart.destroy();
+  cChart=new Chart(document.getElementById('chart3'),{
+    type:'bar',
+    data:{labels:ENG.map(e=>e.name),datasets:bpDS(ENG.map(e=>NPS[e.id][mid].b),ENG.map(e=>NPS[e.id][mid].p))},
+    options:{...bO,scales:{
+      x:{grid:{color:C.g},ticks:{color:C.t,font:{size:11},autoSkip:false,maxRotation:25}},
+      y:{min:-40,max:60,grid:{color:zg},ticks:{color:C.t,font:{size:11}},title:{display:true,text:'Workplace NPS',color:C.t,font:{size:11}}},
+    }},
+  });
+  const rows=ENG.map(e=>{
+    const fin=e.id==='apex';
+    const cells=MET.map(m=>{const v=NPS[e.id][m.id].p;return`<td style="padding:6px 8px;font-size:12px;text-align:center;color:${nc(v)};font-weight:500;border-bottom:1px solid rgba(28,28,42,0.07);">${v>0?'+':''}${v}</td>`;}).join('');
+    return`<tr style="${fin?'background:#F7F7F4;':''}">
+      <td style="padding:6px 10px;font-size:13px;border-bottom:1px solid rgba(28,28,42,0.07);">
+        <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${e.col};margin-right:7px;vertical-align:1px;"></span>${e.name}
+        ${fin?'<span style="font-size:10px;padding:1px 6px;background:#EEF3FC;color:#0C447C;border-radius:999px;margin-left:5px;font-weight:500;">finance</span>':''}
+      </td>${cells}
+    </tr>`;
+  }).join('');
+  document.getElementById('cmp-table').innerHTML=`
+    <table style="width:100%;border-collapse:collapse;table-layout:fixed;">
+      <thead><tr style="border-bottom:1px solid rgba(28,28,42,0.1);">
+        <th style="padding:5px 10px;font-size:11px;font-weight:500;text-align:left;color:#5A5A72;width:32%;">Engagement</th>
+        ${MET.map(m=>`<th style="padding:5px 6px;font-size:11px;font-weight:500;text-align:center;color:#5A5A72;">${m.short}</th>`).join('')}
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <p style="font-size:11px;color:#9A9AB0;margin-top:8px;">Post-program Workplace NPS. Green ≥ +20 · amber 0–19 · red negative.</p>`;
+}
+
+/* ══ DISAGGREGATE CHART ═════════════════════════════════════════════════ */
+let dChart=null;
+function renderDisagg(){
+  const by=document.getElementById('seg-by').value;
+  const mid=document.getElementById('seg-metric').value;
+  const seg=SEG[by];
+  const mDef=MET.find(m=>m.id===mid);
+  const sl=by==='role'?'role / seniority':by==='industry'?'industry':'team size';
+  document.getElementById('dagg-title').textContent=`Workplace NPS by ${sl}`;
+  document.getElementById('dagg-sub').textContent=mDef.label;
+  document.getElementById('dagg-wrap').style.height=(seg.labels.length*62+80)+'px';
+  buildLegend('leg4',[{bg:'transparent',bd:C.bb,label:'Pre-program'},{bg:C.pf,bd:C.pb,label:'Post-program'}]);
+  if(dChart)dChart.destroy();
+  dChart=new Chart(document.getElementById('chart4'),{
+    type:'bar',
+    data:{labels:seg.labels,datasets:bpDS(seg[mid].b,seg[mid].p)},
+    options:{...bO,indexAxis:'y',scales:{
+      x:{min:-45,max:65,grid:{color:ctx=>ctx.tick.value===0?C.z:C.g},ticks:{color:C.t,font:{size:11}},title:{display:true,text:'Workplace NPS',color:C.t,font:{size:11}}},
+      y:{grid:{color:C.g},ticks:{color:C.t,font:{size:11}}},
+    }},
+  });
+  const pV=seg[mid].p,bV=seg[mid].b;
+  const maxI=pV.indexOf(Math.max(...pV)),minI=pV.indexOf(Math.min(...pV));
+  const avgLift=Math.round(pV.reduce((s,v,i)=>s+(v-bV[i]),0)/pV.length);
+  document.getElementById('dagg-insights').innerHTML=`
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;">
+      <div style="background:#F0F0EC;border-radius:8px;padding:12px 14px;"><p style="font-size:11px;color:#5A5A72;margin-bottom:5px;">Strongest outcome</p><p style="font-size:13px;font-weight:500;color:#0F6E56;margin-bottom:2px;">${seg.labels[maxI]}</p><p style="font-size:12px;color:#9A9AB0;">Workplace NPS +${pV[maxI]}</p></div>
+      <div style="background:#F0F0EC;border-radius:8px;padding:12px 14px;"><p style="font-size:11px;color:#5A5A72;margin-bottom:5px;">Most room to grow</p><p style="font-size:13px;font-weight:500;color:#BA7517;margin-bottom:2px;">${seg.labels[minI]}</p><p style="font-size:12px;color:#9A9AB0;">Workplace NPS ${pV[minI]>0?'+':''}${pV[minI]}</p></div>
+      <div style="background:#F0F0EC;border-radius:8px;padding:12px 14px;"><p style="font-size:11px;color:#5A5A72;margin-bottom:5px;">Avg lift across segments</p><p style="font-size:13px;font-weight:500;color:#534AB7;margin-bottom:2px;">+${avgLift} pts</p><p style="font-size:12px;color:#9A9AB0;">pre → post-program</p></div>
+    </div>`;
+}
+
+/* ══ PERFORMANCE KPI CARDS ══════════════════════════════════════════════ */
+function renderPerfCards(){
+  const snpsPost=Math.round(PERF.byCompany.serviceNPS.p.reduce((a,b)=>a+b,0)/5);
+  const snpsPre =Math.round(PERF.byCompany.serviceNPS.b.reduce((a,b)=>a+b,0)/5);
+  const retPost =Math.round(PERF.byCompany.retention.p.reduce((a,b)=>a+b,0)/5);
+  const retPre  =Math.round(PERF.byCompany.retention.b.reduce((a,b)=>a+b,0)/5);
+  const grwPost =Math.round(PERF.byCompany.growth.p.reduce((a,b)=>a+b,0)/5);
+  const grwPre  =Math.round(PERF.byCompany.growth.b.reduce((a,b)=>a+b,0)/5);
+
+  document.getElementById('pkpi-snps').innerHTML=`
+    <p style="font-size:11px;color:#5A5A72;margin-bottom:6px;">Service NPS</p>
+    <div style="display:flex;align-items:baseline;gap:6px;margin-bottom:4px;">
+      <span style="font-size:28px;font-weight:500;color:${nc(snpsPost)};">+${snpsPost}</span>
+      <span style="font-size:10px;color:#9A9AB0;">post-program</span>
+    </div>
+    ${delt(snpsPost-snpsPre)}
+    <p style="font-size:10px;color:#9A9AB0;margin-top:8px;">Pre-program: +${snpsPre} &nbsp;·&nbsp; Sector eNPS: +46</p>`;
+
+  document.getElementById('pkpi-ret').innerHTML=`
+    <p style="font-size:11px;color:#5A5A72;margin-bottom:6px;">Client retention rate</p>
+    <div style="display:flex;align-items:baseline;gap:6px;margin-bottom:4px;">
+      <span style="font-size:28px;font-weight:500;color:#0F6E56;">${retPost}%</span>
+      <span style="font-size:10px;color:#9A9AB0;">post-program</span>
+    </div>
+    ${delt(retPost-retPre,'pp')}
+    <p style="font-size:10px;color:#9A9AB0;margin-top:8px;">Pre-program: ${retPre}% &nbsp;·&nbsp; Industry avg: ~87%</p>`;
+
+  document.getElementById('pkpi-grw').innerHTML=`
+    <p style="font-size:11px;color:#5A5A72;margin-bottom:6px;">New client growth</p>
+    <div style="display:flex;align-items:baseline;gap:6px;margin-bottom:4px;">
+      <span style="font-size:28px;font-weight:500;color:#0F6E56;">+${grwPost}%</span>
+      <span style="font-size:10px;color:#9A9AB0;">post-program</span>
+    </div>
+    ${delt(grwPost-grwPre,'pp')}
+    <p style="font-size:10px;color:#9A9AB0;margin-top:8px;">Pre-program: +${grwPre}%</p>`;
+}
+
+/* ══ PERFORMANCE ENGAGEMENT GRADIENT CHART ══════════════════════════════ */
+let pC1=null;
+function renderPerf(){
+  const mk=document.getElementById('perf-metric').value;
+  const meta=PERF.meta[mk];
+  const d=PERF.byEngLevel[mk];
+  const labels=['High engagement','Moderate engagement','Low engagement'];
+  buildLegend('leg-p1',[{bg:'transparent',bd:C.bb,label:'Pre-program'},{bg:C.pf,bd:C.pb,label:'Post-program'}]);
+  const fmt=meta.fmt;
+  if(pC1)pC1.destroy();
+  pC1=new Chart(document.getElementById('chartP1'),{
+    type:'bar',
+    data:{
+      labels,
+      datasets:[
+        {label:'Pre-program', data:d.b,backgroundColor:C.bf,borderColor:C.bb,borderWidth:2},
+        {label:'Post-program',data:d.p,backgroundColor:C.pf,borderColor:C.pb,borderWidth:1.5},
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${fmt(c.raw)}`}}},
+      scales:{
+        x:{grid:{color:C.g},ticks:{color:C.t,font:{size:11}}},
+        y:{min:meta.min,max:meta.max,grid:{color:meta.axis==='score'?zg:C.g},ticks:{color:C.t,font:{size:11},callback:fmt},title:{display:true,text:meta.yLabel,color:C.t,font:{size:11}}},
+      }
+    }
+  });
+
+  // Callout
+  const highLift=d.p[0]-d.b[0], midLift=d.p[1]-d.b[1], lowLift=d.p[2]-d.b[2];
+  const u=meta.unit;
+  document.getElementById('perf-callout').innerHTML=`
+    <div style="background:rgba(83,74,183,0.08);border-radius:8px;padding:12px 14px;">
+      <p style="font-size:11px;color:#3C3489;font-weight:500;margin-bottom:3px;">High engagement</p>
+      <p style="font-size:20px;font-weight:500;color:#534AB7;margin-bottom:2px;">${meta.fmt(d.p[0])}</p>
+      <p style="font-size:11px;color:#534AB7;">${delt(highLift,u)} from pre</p>
+    </div>
+    <div style="background:rgba(83,74,183,0.05);border-radius:8px;padding:12px 14px;">
+      <p style="font-size:11px;color:#3C3489;font-weight:500;margin-bottom:3px;">Moderate engagement</p>
+      <p style="font-size:20px;font-weight:500;color:#534AB7;margin-bottom:2px;">${meta.fmt(d.p[1])}</p>
+      <p style="font-size:11px;color:#534AB7;">${delt(midLift,u)} from pre</p>
+    </div>
+    <div style="background:rgba(83,74,183,0.03);border-radius:8px;padding:12px 14px;">
+      <p style="font-size:11px;color:#3C3489;font-weight:500;margin-bottom:3px;">Low engagement</p>
+      <p style="font-size:20px;font-weight:500;color:#534AB7;margin-bottom:2px;">${meta.fmt(d.p[2])}</p>
+      <p style="font-size:11px;color:#534AB7;">${delt(lowLift,u)} from pre</p>
+    </div>`;
+}
+
+/* ══ PERFORMANCE BY-COMPANY CHART ═══════════════════════════════════════ */
+let pC2=null;
+function renderPerfByEng(){
+  const mk=document.getElementById('perf-metric-2').value;
+  const meta=PERF.meta[mk];
+  const d=PERF.byCompany[mk];
+  buildLegend('leg-p2',[{bg:'transparent',bd:C.bb,label:'Pre-program'},{bg:C.pf,bd:C.pb,label:'Post-program'}]);
+  const fmt=meta.fmt;
+  if(pC2)pC2.destroy();
+  pC2=new Chart(document.getElementById('chartP2'),{
+    type:'bar',
+    data:{
+      labels:ENG.map(e=>e.name),
+      datasets:[
+        {label:'Pre-program', data:d.b,backgroundColor:C.bf,borderColor:C.bb,borderWidth:2},
+        {label:'Post-program',data:d.p,backgroundColor:C.pf,borderColor:C.pb,borderWidth:1.5},
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${fmt(c.raw)}`}}},
+      scales:{
+        x:{grid:{color:C.g},ticks:{color:C.t,font:{size:11},autoSkip:false,maxRotation:25}},
+        y:{min:meta.min,max:meta.max,grid:{color:meta.axis==='score'?zg:C.g},ticks:{color:C.t,font:{size:11},callback:fmt},title:{display:true,text:meta.yLabel,color:C.t,font:{size:11}}},
+      }
+    }
+  });
+}
+
+/* ══ HELP DRAWER CONTENT ════════════════════════════════════════════════ */
+// Six-item list in drawer
+const drawerItems=document.getElementById('drawer-items');
+MET.forEach((m,i)=>{
+  drawerItems.innerHTML+=`<div style="display:flex;gap:8px;align-items:flex-start;">
+    <span style="font-size:10px;font-weight:500;color:${m.isNew?'#534AB7':'#9A9AB0'};min-width:14px;padding-top:1px;">${i+1}${m.isNew?'*':''}</span>
+    <span style="font-size:11px;color:#5A5A72;line-height:1.4;">${m.label}</span>
+  </div>`;
+});
+drawerItems.innerHTML+=`<p style="font-size:10px;color:#534AB7;margin-top:4px;">* Items 5 & 6 grounded in Minson, Chen & Tinsley (2020) Receptiveness to Opposing Views scale, <em>Management Science</em>.</p>`;
+
+// Figures
+function makeFig(type,color,w){
+  const h=Math.round(w*52/24),sw=`stroke="${color}" stroke-width="3" stroke-linecap="round"`;
+  const hd=`<circle cx="12" cy="7" r="6" fill="${color}"/>`,bd=`<rect x="7" y="15" width="10" height="15" rx="3" fill="${color}"/>`;
+  let a,l;
+  if(type==='d'){a=`<line x1="7" y1="22" x2="1" y2="34" ${sw}/><line x1="17" y1="22" x2="23" y2="34" ${sw}/>`;l=`<line x1="10" y1="30" x2="8" y2="47" ${sw}/><line x1="14" y1="30" x2="16" y2="47" ${sw}/>`;}
+  else if(type==='n'){a=`<line x1="7" y1="20" x2="1" y2="29" ${sw}/><line x1="17" y1="20" x2="23" y2="29" ${sw}/>`;l=`<line x1="10" y1="30" x2="7" y2="47" ${sw}/><line x1="14" y1="30" x2="17" y2="47" ${sw}/>`;}
+  else{a=`<line x1="7" y1="18" x2="0" y2="8" ${sw}/><line x1="17" y1="18" x2="24" y2="8" ${sw}/>`;l=`<line x1="10" y1="30" x2="5" y2="47" ${sw}/><line x1="14" y1="30" x2="19" y2="47" ${sw}/>`;}
+  return`<svg viewBox="0 0 24 52" width="${w}" height="${h}" style="display:block;">${hd}${bd}${a}${l}</svg>`;
+}
+const fT=['d','d','d','d','d','d','d','n','n','p','p'],fC={d:'#C0392B',n:'#D68910',p:'#1D9E75'};
+const fr=document.getElementById('help-figs');
+for(let i=0;i<=10;i++){const t=fT[i],c=fC[t];fr.innerHTML+=`<div style="display:flex;flex-direction:column;align-items:center;gap:4px;min-width:26px;">${makeFig(t,c,26)}<span style="font-size:10px;font-weight:500;color:${c};">${i}</span></div>`;}
+
+// Benchmarks
+const finB=[{l:'Financial services (broad)',v:46,c:'#1D9E75'},{l:'Banking',v:39,c:'#97C459'},{l:'Insurance',v:30,c:'#EF9F27'}];
+const othB=[{l:'IT / Technology',v:66,c:'#1D9E75'},{l:'Computer software',v:41,c:'#97C459'},{l:'Construction',v:35,c:'#97C459'},{l:'Healthcare',v:25,c:'#EF9F27'},{l:'Education administration',v:23,c:'#EF9F27'},{l:'Manufacturing',v:21,c:'#EF9F27'},{l:'Government / public sector',v:11,c:'#E24B4A'}];
+const maxV=80,bwP=(31/maxV)*100;
+function bRow(b){const pct=(b.v/maxV)*100;return`<div style="display:flex;align-items:center;gap:8px;"><span style="font-size:11px;color:#5A5A72;min-width:175px;text-align:right;line-height:1.3;">${b.l}</span><div style="flex:1;height:14px;background:#E8E8E3;border-radius:2px;position:relative;"><div style="height:100%;width:${pct}%;background:${b.c};border-radius:2px;"></div><div style="position:absolute;top:-2px;left:${bwP}%;width:2px;height:18px;background:#7F77DD;opacity:0.75;"></div></div><span style="font-size:11px;font-weight:500;color:${b.c};min-width:24px;">+${b.v}</span></div>`;}
+document.getElementById('bench-fin').innerHTML=finB.map(bRow).join('');
+document.getElementById('bench-other').innerHTML=othB.map(bRow).join('');
+
+/* ══ TAB SWITCHING ══════════════════════════════════════════════════════ */
+function bwTab(id,btn){
+  ['overview','compare','disaggregate','performance'].forEach(t=>{
+    document.getElementById('pane-'+t).style.display=t===id?'block':'none';
+  });
+  document.querySelectorAll('.bw-tab').forEach(b=>{b.classList.toggle('on',b===btn);b.setAttribute('aria-selected',b===btn?'true':'false');});
+  if(id==='compare')      renderCompare();
+  if(id==='disaggregate') renderDisagg();
+  // performance charts rendered lazily on toggleDeep() to ensure canvas dimensions are correct
+}
+
+/* ══ HELP DRAWER ════════════════════════════════════════════════════════ */
+function toggleDrawer(){
+  const d=document.getElementById('help-drawer'),btn=document.getElementById('help-btn');
+  const open=d.classList.toggle('open');
+  btn.classList.toggle('on',open);
+  btn.setAttribute('aria-expanded',open?'true':'false');
+}
+
+/* ══ INIT ═══════════════════════════════════════════════════════════════ */
+let deepRendered=false;
+function toggleDeep(){
+  const sec=document.getElementById('deep-section');
+  const btn=document.getElementById('deep-btn');
+  const chev=document.getElementById('deep-chevron');
+  const open=sec.style.display==='none';
+  sec.style.display=open?'block':'none';
+  btn.classList.toggle('open',open);
+  btn.setAttribute('aria-expanded',open?'true':'false');
+  chev.className=open?'ti ti-chevron-up':'ti ti-chevron-down';
+  if(open){ renderPerf(); renderPerfByEng(); }
+}
+renderPerfCards();
+['compare','disaggregate','performance'].forEach(t=>{document.getElementById('pane-'+t).style.display='none';});
+</script>
+
+</body>
+</html>
